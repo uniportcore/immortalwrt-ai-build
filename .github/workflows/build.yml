@@ -1,3 +1,4 @@
+
 name: Build ImmortalWrt x86_64 (Unraid)
 
 on:
@@ -21,8 +22,8 @@ jobs:
             python3-setuptools rsync swig unzip zlib1g-dev file wget \
             libelf-dev dwarves llvm python3-pyelftools
 
-      - name: Clone ImmortalWrt 25.12
-        run: git clone --depth 1 -b openwrt-25.12 https://github.com/immortalwrt/immortalwrt.git openwrt
+      - name: Clone ImmortalWrt master (latest)
+        run: git clone --depth 1 -b master https://github.com/immortalwrt/immortalwrt.git openwrt
 
       - name: Load custom feeds (diy-part1.sh)
         run: |
@@ -30,10 +31,12 @@ jobs:
           chmod +x ../diy-part1.sh
           ../diy-part1.sh
 
-      - name: Update & install feeds
+      - name: Update & clean conflicting feeds, then install
         run: |
           cd openwrt
           ./scripts/feeds update -a
+          rm -rf feeds/luci/applications/{luci-app-mosdns,luci-app-adguardhome,luci-app-homeproxy,luci-app-passwall,luci-app-passwall2,luci-app-honk,luci-app-smartdns}
+          rm -rf feeds/packages/net/{alist,adguardhome,mosdns,xray*,v2ray*,sing*,smartdns,honk}
           ./scripts/feeds install -a
 
       - name: Apply custom settings (diy-part2.sh)
@@ -58,7 +61,7 @@ jobs:
       - name: Upload firmware artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: immortalwrt-25.12-x86_64-unraid
+          name: immortalwrt-master-x86_64-unraid
           path: |
             openwrt/bin/targets/x86/64/*.img.gz
             openwrt/bin/targets/x86/64/sha256sums
