@@ -17,7 +17,7 @@ EOF
 
 # GCC 15 在 shadowsocksr-libev 的 alarm_func() 信号处理函数上启用了
 # 兼容性检查；signal() 要求处理函数接收 int 参数。
-check_file="feeds/small/shadowsocksr-libev/src/server/check.c"
+check_file="feeds/small_package/shadowsocksr-libev/src/server/check.c"
 if [ -f "$check_file" ] && grep -q '^static void alarm_func()$' "$check_file"; then
   sed -i '/^static void alarm_func()$/,+1c\
 static void alarm_func(int sig)\
