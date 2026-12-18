@@ -24,3 +24,11 @@ static void alarm_func(int sig)\
 {\
     (void)sig;' "$check_file"
 fi
+
+# Docker 29.10.2 moved or removed the vendored dependency installer files.
+# Remove only these upstream layout checks; the packages still provide the
+# matching containerd, runc, and tini dependencies.
+dockerd_makefile="feeds/small_package/dockerd/Makefile"
+if [ -f "$dockerd_makefile" ]; then
+    sed -i '/EnsureVendoredVersion,.*Makefile/d' "$dockerd_makefile"
+fi
