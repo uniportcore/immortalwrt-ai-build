@@ -25,10 +25,23 @@ static void alarm_func(int sig)\
     (void)sig;' "$check_file"
 fi
 
-# Docker 29.10.2 moved or removed the vendored dependency installer files.
-# Remove only these upstream layout checks; the packages still provide the
-# matching containerd, runc, and tini dependencies.
+# Keep dockerd and the Docker CLI on the same package version.
+# The small-package feed may advance dockerd ahead of feeds/packages.
+docker_makefile="feeds/packages/utils/docker/Makefile"
 dockerd_makefile="feeds/small_package/dockerd/Makefile"
-if [ -f "$dockerd_makefile" ]; then
-    sed -i '/EnsureVendoredVersion,.*Makefile/d' "$dockerd_makefile"
+if [ -f "$docker_makefile" ] && [ -f "$dockerd_makefile" ]; then
+    cli_version="$(sed -n 's/^PKG_VERSION:=//p' "$docker_makefile" | head -n1)"
+    if [ -n "$cli_version" ]; then
+        sed -i "s/^PKG_VERSION:=.*/PKG_VERSION:=${cli_version}/" "$dockerd_makefile"
+
+        # 29.6.1 is the CLI version currently supplied by feeds/packages.
+        # Update the source archive hash together with the version pin.
+        if [ "$cli_version" = "29.6.1" ]; then
+            sed -i 's/^PKG_HASH:=.*/PKG_HASH:=a97bd870c4b072b7d9cc053b2a806ca3d920f192f9dc6a662e17c1b69f56f2e1/' "$dockerd_makefile"
+        fi
+
+        # Ignore upstream vendored-layout checks only if the older source layout
+        # does not carry them; containerd, runc, and tini remain dependencies.
+        sed -i '/EnsureVendoredVersion,.*Makefile/d' "$dockerd_makefile"
+    fi
 fi
