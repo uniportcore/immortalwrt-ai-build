@@ -26,22 +26,40 @@ static void alarm_func(int sig)\
 fi
 
 # Keep dockerd and the Docker CLI on the same package version.
-# The small-package feed may advance dockerd ahead of feeds/packages.
+# The small-package feed can advance dockerd ahead of feeds/packages.
 docker_makefile="feeds/packages/utils/docker/Makefile"
 dockerd_makefile="feeds/small_package/dockerd/Makefile"
 if [ -f "$docker_makefile" ] && [ -f "$dockerd_makefile" ]; then
     cli_version="$(sed -n 's/^PKG_VERSION:=//p' "$docker_makefile" | head -n1)"
     if [ -n "$cli_version" ]; then
         sed -i "s/^PKG_VERSION:=.*/PKG_VERSION:=${cli_version}/" "$dockerd_makefile"
+        sed -i "s|^PKG_GIT_REF:=.*|PKG_GIT_REF:=docker-v${cli_version}|" "$dockerd_makefile"
 
-        # 29.6.1 is the CLI version currently supplied by feeds/packages.
-        # Update the source archive hash together with the version pin.
         if [ "$cli_version" = "29.6.1" ]; then
             sed -i 's/^PKG_HASH:=.*/PKG_HASH:=a97bd870c4b072b7d9cc053b2a806ca3d920f192f9dc6a662e17c1b69f56f2e1/' "$dockerd_makefile"
-        fi
+            sed -i 's/^PKG_GIT_SHORT_COMMIT:=.*/PKG_GIT_SHORT_COMMIT:=8ec5ab3 # SHA1 used within the dockerd executables/' "$dockerd_makefile"
 
-        # Ignore upstream vendored-layout checks only if the older source layout
-        # does not carry them; containerd, runc, and tini remain dependencies.
-        sed -i '/EnsureVendoredVersion,.*Makefile/d' "$dockerd_makefile"
+            # Docker 29.6.1 vendors containerd 2.2.5, runc 1.3.6, and tini 0.19.0.
+            containerd_makefile="feeds/packages/utils/containerd/Makefile"
+            runc_makefile="feeds/packages/utils/runc/Makefile"
+            tini_makefile="feeds/packages/utils/tini/Makefile"
+            [ -f "$containerd_makefile" ] && grep -q '^PKG_VERSION:=2\.2\.5$' "$containerd_makefile" || {
+                echo "ERROR: dockerd 29.6.1 requires containerd 2.2.5"
+                exit 1
+            }
+            [ -f "$runc_makefile" ] && grep -q '^PKG_VERSION:=1\.3\.6$' "$runc_makefile" || {
+                echo "ERROR: dockerd 29.6.1 requires runc 1.3.6"
+                exit 1
+            }
+            [ -f "$tini_makefile" ] && grep -q '^PKG_VERSION:=0\.19\.0$' "$tini_makefile" || {
+                echo "ERROR: dockerd 29.6.1 requires tini 0.19.0"
+                exit 1
+            }
+
+            # Remove newer-layout checks that Docker 29.6.1 cannot satisfy.
+            sed -i '/^define EnsureVendoredVersion/,/^endef$/d' "$dockerd_makefile"
+            sed -i '/^define EnsureVendoredCommit/,/^endef$/d' "$dockerd_makefile"
+            sed -i '/EnsureVendoredVersion/d; /EnsureVendoredCommit/d' "$dockerd_makefile"
+        fi
     fi
 fi
