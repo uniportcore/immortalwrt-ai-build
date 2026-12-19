@@ -34,7 +34,6 @@ jobs:
         run: |
           cd openwrt
           ./scripts/feeds update -a
-          rm -rf feeds/smpackage/{base-files,dnsmasq,firewall*,fullconenat,libnftnl,nftables,ppp,opkg,ucl,upx,vsftpd-alt,miniupnpd-iptables,wireless-regdb,docker,dockerd,docker-compose,containerd,runc,tini,luci-app-dockerman,honk,luci-app-honk}
           git clone --depth 1 https://github.com/kenzok8/openwrt-honk.git package/openwrt-honk
           ./scripts/feeds install -a
 
