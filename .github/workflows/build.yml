@@ -31,11 +31,19 @@ jobs:
           ../diy-part1.sh
 
       - name: Update feeds, clean conflicts & install
+        shell: bash
         run: |
           cd openwrt
           ./scripts/feeds update -a
+          rm -rf feeds/smpackage/base-files feeds/smpackage/dnsmasq feeds/smpackage/firewall* feeds/smpackage/fullconenat
+          rm -rf feeds/smpackage/libnftnl feeds/smpackage/nftables feeds/smpackage/ppp feeds/smpackage/opkg
+          rm -rf feeds/smpackage/ucl feeds/smpackage/upx feeds/smpackage/vsftpd-alt feeds/smpackage/miniupnpd-iptables feeds/smpackage/wireless-regdb
+          rm -rf feeds/smpackage/docker feeds/smpackage/dockerd feeds/smpackage/docker-compose feeds/smpackage/containerd feeds/smpackage/runc feeds/smpackage/tini feeds/smpackage/luci-app-dockerman
+          rm -rf feeds/smpackage/honk feeds/smpackage/luci-app-honk
           git clone --depth 1 https://github.com/kenzok8/openwrt-honk.git package/openwrt-honk
           ./scripts/feeds install -a
+          echo "=== 检查是否还有残留 smpackage dockerd/honk ==="
+          ls -la package/feeds/smpackage/ | grep -E "docker|honk" || echo "已全部清理干净"
 
       - name: Apply custom settings (diy-part2.sh)
         run: |
