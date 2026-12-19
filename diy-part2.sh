@@ -39,6 +39,23 @@ if [ -f "$docker_makefile" ] && [ -f "$dockerd_makefile" ]; then
             sed -i 's/^PKG_HASH:=.*/PKG_HASH:=a97bd870c4b072b7d9cc053b2a806ca3d920f192f9dc6a662e17c1b69f56f2e1/' "$dockerd_makefile"
             sed -i 's/^PKG_GIT_SHORT_COMMIT:=.*/PKG_GIT_SHORT_COMMIT:=8ec5ab3 # SHA1 used within the dockerd executables/' "$dockerd_makefile"
 
+            git_short_commit_helper="feeds/small_package/dockerd/git-short-commit.sh"
+            if [ ! -f "$git_short_commit_helper" ]; then
+                echo "ERROR: missing dockerd tag helper: $git_short_commit_helper"
+                exit 1
+            fi
+            if grep -Fq 's/^docker-//' "$git_short_commit_helper"; then
+                if ! grep -Fq '# Remove docker- prefix if present' "$git_short_commit_helper"; then
+                    echo "ERROR: unsupported docker- prefix handling in dockerd tag helper"
+                    exit 1
+                fi
+                sed -i '/^# Remove docker- prefix if present/,/^GIT_REF=/d' "$git_short_commit_helper"
+            fi
+            if grep -Fq 's/^docker-//' "$git_short_commit_helper"; then
+                echo "ERROR: dockerd tag helper still strips the docker- prefix"
+                exit 1
+            fi
+
             # Docker 29.6.1 vendors containerd 2.2.5, runc 1.3.6, and tini 0.19.0.
             containerd_makefile="feeds/packages/utils/containerd/Makefile"
             runc_makefile="feeds/packages/utils/runc/Makefile"
