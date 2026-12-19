@@ -30,6 +30,14 @@ fi
 docker_makefile="feeds/packages/utils/docker/Makefile"
 dockerd_makefile="feeds/small_package/dockerd/Makefile"
 if [ -f "$docker_makefile" ] && [ -f "$dockerd_makefile" ]; then
+    # The small-package feed can lag behind its Makefile and reference a removed
+    # dockerd.uci-defaults file. The init script adds the same UCI network and
+    # firewall configuration itself, so remove this stale install stanza.
+    if [ ! -f "feeds/small_package/dockerd/files/dockerd.uci-defaults" ]; then
+        sed -i '/$(INSTALL_DIR) $(1)\/etc\/uci-defaults/d' "$dockerd_makefile"
+        sed -i '/$(INSTALL_DATA) \.\/files\/dockerd\.uci-defaults/d' "$dockerd_makefile"
+    fi
+
     cli_version="$(sed -n 's/^PKG_VERSION:=//p' "$docker_makefile" | head -n1)"
     if [ -n "$cli_version" ]; then
         sed -i "s/^PKG_VERSION:=.*/PKG_VERSION:=${cli_version}/" "$dockerd_makefile"
