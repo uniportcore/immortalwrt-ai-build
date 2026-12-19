@@ -34,7 +34,7 @@ jobs:
         run: |
           cd openwrt
           ./scripts/feeds update -a
-          rm -rf feeds/smpackage/{base-files,dnsmasq,firewall*,fullconenat,libnftnl,nftables,ppp,opkg,ucl,upx,vsftpd-alt,miniupnpd-iptables,wireless-regdb}
+          rm -rf feeds/smpackage/{base-files,dnsmasq,firewall*,fullconenat,libnftnl,nftables,ppp,opkg,ucl,upx,vsftpd-alt,miniupnpd-iptables,wireless-regdb,docker,dockerd,docker-compose,containerd,runc,tini,luci-app-dockerman}
           ./scripts/feeds install -a
 
       - name: Apply custom settings (diy-part2.sh)
