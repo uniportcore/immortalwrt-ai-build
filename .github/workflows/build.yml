@@ -37,6 +37,8 @@ jobs:
           ./scripts/feeds update -a
           rm -rf feeds/luci/applications/{luci-app-mosdns,luci-app-adguardhome,luci-app-homeproxy,luci-app-passwall,luci-app-passwall2,luci-app-honk,luci-app-smartdns}
           rm -rf feeds/packages/net/{alist,adguardhome,mosdns,xray*,v2ray*,sing*,smartdns,honk}
+          # Keep Docker aligned with ImmortalWrt; small_package's newer recipe fails to build.
+          ./scripts/feeds install -p packages docker
           ./scripts/feeds install -a
 
       - name: Apply custom settings (diy-part2.sh)
