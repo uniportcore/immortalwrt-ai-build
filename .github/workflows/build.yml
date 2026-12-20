@@ -1,4 +1,3 @@
-
 name: Build ImmortalWrt x86_64 (Unraid)
 
 on:
@@ -53,6 +52,8 @@ jobs:
           rm -rf feeds/smpackage/honk feeds/smpackage/luci-app-honk
           git clone --depth 1 https://github.com/kenzok8/openwrt-honk.git package/openwrt-honk
           ./scripts/feeds install -a
+          ./scripts/feeds install -f -p packages docker dockerd docker-compose containerd runc tini
+          ./scripts/feeds install -f -p luci luci-app-dockerman
           echo "=== 检查是否还有残留 smpackage dockerd/honk ==="
           ls -la package/feeds/smpackage/ | grep -E "docker|honk" || echo "已全部清理干净"
 
@@ -69,6 +70,7 @@ jobs:
           echo "CONFIG_CCACHE=y" >> openwrt/.config
           cd openwrt
           make defconfig
+          grep -E "^CONFIG_PACKAGE_docker" .config || echo "警告：docker 未选中"
           make download -j$(nproc)
           find dl -size -1024c -exec ls -l {} \;
 
