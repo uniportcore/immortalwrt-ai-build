@@ -40,29 +40,20 @@ jobs:
           chmod +x ../diy-part1.sh
           ../diy-part1.sh
 
-      - name: Update feeds, clean conflicts & install
+      - name: Update feeds & install (official first, proxy from smpackage)
         shell: bash
         run: |
           cd openwrt
           ./scripts/feeds update -a
-          rm -rf feeds/smpackage/base-files feeds/smpackage/dnsmasq feeds/smpackage/firewall* feeds/smpackage/fullconenat
-          rm -rf feeds/smpackage/libnftnl feeds/smpackage/nftables feeds/smpackage/ppp feeds/smpackage/opkg
-          rm -rf feeds/smpackage/ucl feeds/smpackage/upx feeds/smpackage/vsftpd-alt feeds/smpackage/miniupnpd-iptables feeds/smpackage/wireless-regdb
-          rm -rf feeds/smpackage/docker feeds/smpackage/dockerd feeds/smpackage/docker-compose feeds/smpackage/containerd feeds/smpackage/runc feeds/smpackage/tini feeds/smpackage/luci-app-dockerman
           rm -rf feeds/smpackage/honk feeds/smpackage/luci-app-honk
-          rm -rf feeds/smpackage/zerotier feeds/smpackage/luci-app-zerotier
-          rm -rf feeds/smpackage/vlmcsd feeds/smpackage/luci-app-vlmcsd
-          rm -rf feeds/smpackage/samba4* feeds/smpackage/luci-app-samba4 feeds/smpackage/wsdd2
-          rm -rf feeds/smpackage/netdata feeds/smpackage/luci-app-netdata
-          rm -rf feeds/smpackage/mwan3 feeds/smpackage/luci-app-mwan3
-          rm -rf feeds/smpackage/luci-app-ttyd feeds/smpackage/luci-app-upnp feeds/smpackage/luci-app-wol feeds/smpackage/luci-app-ddns
-          rm -rf feeds/smpackage/luci-app-diskman feeds/smpackage/luci-app-partexp feeds/smpackage/luci-app-filemanager feeds/smpackage/luci-app-filetransfer
-          rm -rf feeds/smpackage/luci-app-autoreboot feeds/smpackage/luci-app-ramfree feeds/smpackage/luci-app-attendedsysupgrade
-          rm -rf feeds/smpackage/luci-app-eqos feeds/smpackage/luci-app-onliner
           git clone --depth 1 https://github.com/kenzok8/openwrt-honk.git package/openwrt-honk
           ./scripts/feeds install -a
-          ./scripts/feeds install -f -p packages docker dockerd docker-compose containerd runc tini zerotier vlmcsd netdata mwan3
-          ./scripts/feeds install -f -p luci luci-app-dockerman luci-app-zerotier luci-app-vlmcsd luci-app-samba4 luci-app-netdata luci-app-mwan3
+          ./scripts/feeds install -f -p smpackage \
+            luci-app-passwall luci-app-passwall2 luci-app-homeproxy \
+            xray-core sing-box chinadns-ng geoview hysteria \
+            shadowsocks-rust shadowsocksr-libev simple-obfs \
+            v2ray-geodata v2ray-geoip v2ray-geosite v2ray-plugin xray-plugin \
+            dns2socks ipt2socks microsocks naiveproxy shadow-tls tcping || true
 
       - name: Apply custom settings (diy-part2.sh)
         run: |
