@@ -50,6 +50,7 @@ jobs:
           rm -rf feeds/smpackage/ucl feeds/smpackage/upx feeds/smpackage/vsftpd-alt feeds/smpackage/miniupnpd-iptables feeds/smpackage/wireless-regdb
           rm -rf feeds/smpackage/docker feeds/smpackage/dockerd feeds/smpackage/docker-compose feeds/smpackage/containerd feeds/smpackage/runc feeds/smpackage/tini feeds/smpackage/luci-app-dockerman
           rm -rf feeds/smpackage/honk feeds/smpackage/luci-app-honk
+          rm -rf feeds/smpackage/other/lean/luci-app-zerotier/root/etc/init.d/zerotier
           git clone --depth 1 https://github.com/kenzok8/openwrt-honk.git package/openwrt-honk
           ./scripts/feeds install -a
           ./scripts/feeds install -f -p packages docker dockerd docker-compose containerd runc tini
