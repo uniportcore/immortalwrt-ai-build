@@ -15,6 +15,16 @@ cat <<'EOF' > files/etc/docker/daemon.json
 }
 EOF
 
+mkdir -p files/etc/uci-defaults
+cat <<'EOF' > files/etc/uci-defaults/99-custom-defaults
+uci -q set luci.main.mediaurlbase='/luci-static/bootstrap'
+uci -q commit luci
+uci -q set dockerd.globals.iptables='0'
+uci -q commit dockerd
+exit 0
+EOF
+
+
 # GCC 15 在 shadowsocksr-libev 的 alarm_func() 信号处理函数上启用了
 # 兼容性检查；signal() 要求处理函数接收 int 参数。
 check_file="feeds/smpackage/shadowsocksr-libev/src/server/check.c"
