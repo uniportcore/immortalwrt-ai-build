@@ -51,7 +51,6 @@ jobs:
           ./scripts/feeds install -f -p smpackage \
             luci-app-passwall luci-app-passwall2 luci-app-homeproxy \
             xray-core sing-box chinadns-ng geoview hysteria \
-            shadowsocks-rust shadowsocksr-libev simple-obfs \
             v2ray-geodata v2ray-geoip v2ray-geosite v2ray-plugin xray-plugin \
             dns2socks ipt2socks microsocks naiveproxy shadow-tls tcping || true
 
