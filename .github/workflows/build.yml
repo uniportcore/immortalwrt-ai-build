@@ -59,7 +59,7 @@ jobs:
           cd openwrt
           chmod +x ../diy-part2.sh
           ../diy-part2.sh
-
+          
       - name: Load .config, enable ccache & download sources
         run: |
           mkdir -p openwrt/.ccache
@@ -67,6 +67,9 @@ jobs:
           echo "CONFIG_CCACHE=y" >> openwrt/.config
           cd openwrt
           make defconfig
+          sed -i -E 's/^(CONFIG_PACKAGE_.*(shadowsocks|Shadowsocks|Simple_Obfs|simple-obfs).*)=y$/# \1 is not set/' .config
+          make defconfig
+          grep -iE "shadowsocks|simple.obfs" .config | grep "=y" || echo "已全部关闭 Shadowsocks 相关选项"
           grep -E "^CONFIG_(KERNEL_DEBUG_INFO_BTF|KERNEL_DEBUG_INFO|PACKAGE_luci-mod-network|PACKAGE_luci-app-firewall|PACKAGE_luci-theme-bootstrap|PACKAGE_ppp-mod-pppoe)=" .config
           make download -j$(nproc)
           find dl -size -1024c -exec ls -l {} \;
