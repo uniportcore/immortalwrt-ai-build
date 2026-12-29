@@ -2,7 +2,13 @@
 # 修改默认管理地址
 sed -i 's/192.168.1.1/10.90.1.1/g' package/base-files/files/bin/config_generate
 
-# 预置 Docker 使用 nftables 后端（Docker 29+ 原生支持，旧版会自动忽略并走 iptables-nft）
+# 修复 homeproxy 在 ImmortalWrt master 下的 hosts.getIPHints 报错 (#683)
+for f in feeds/smpackage/luci-app-homeproxy/htdocs/luci-static/resources/view/homeproxy/client.js \
+         feeds/luci/applications/luci-app-homeproxy/htdocs/luci-static/resources/view/homeproxy/client.js; do
+  [ -f "$f" ] && sed -i -E 's/(hosts[[:space:]]*=[[:space:]]*data\[2\])\?\.hosts;/\1;/g' "$f"
+done
+
+# 预置 Docker 使用 nftables 后端及日志限制
 mkdir -p files/etc/docker
 cat <<'EOF' > files/etc/docker/daemon.json
 {
@@ -15,6 +21,7 @@ cat <<'EOF' > files/etc/docker/daemon.json
 }
 EOF
 
+# 首次启动自动设置：原版 bootstrap 主题 + 关闭 dockerd 的 legacy iptables 开关
 mkdir -p files/etc/uci-defaults
 cat <<'EOF' > files/etc/uci-defaults/99-custom-defaults
 uci -q set luci.main.mediaurlbase='/luci-static/bootstrap'
@@ -23,6 +30,7 @@ uci -q set dockerd.globals.iptables='0'
 uci -q commit dockerd
 exit 0
 EOF
+
 
 
 # GCC 15 在 shadowsocksr-libev 的 alarm_func() 信号处理函数上启用了
