@@ -21,9 +21,12 @@ cat <<'EOF' > files/etc/docker/daemon.json
 }
 EOF
 
-# 首次启动自动设置：原版 bootstrap 主题 + 关闭 dockerd 的 legacy iptables 开关
+# 首次启动自动设置：上海时区 + 原版 bootstrap 主题 + 关闭 dockerd 的 legacy iptables 开关
 mkdir -p files/etc/uci-defaults
 cat <<'EOF' > files/etc/uci-defaults/99-custom-defaults
+uci -q set system.@system[0].zonename='Asia/Shanghai'
+uci -q set system.@system[0].timezone='CST-8'
+uci -q commit system
 uci -q set luci.main.mediaurlbase='/luci-static/bootstrap'
 uci -q commit luci
 uci -q set dockerd.globals.iptables='0'
